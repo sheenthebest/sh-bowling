@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>sh-bowling</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- SCOREBOARD -->
+        <transition name="drop">
+            <section class="scoreboard" v-if="scoreboardVisible">
+                <header class="sb-top">
+                    <div class="sb-brand">
+                        <span class="sb-badge">
+                            <svg class="sb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="8.5" cy="12" r="6.5" />
+                                <circle class="hole" cx="6.6" cy="9.8" r="0.9" />
+                                <circle class="hole" cx="9.4" cy="9.6" r="0.9" />
+                                <circle class="hole" cx="8" cy="12" r="0.9" />
+                                <path class="pin" d="M18 4c1.3 0 2 1.4 1.7 2.8-.3 1.2-.9 1.8-.9 3.2 0 2 1.2 3.4 1.2 6 0 2.4-1 3.6-2 3.6s-2-1.2-2-3.6c0-2.6 1.2-4 1.2-6 0-1.4-.6-2-.9-3.2C16.9 5.4 16.7 4 18 4z" />
+                            </svg>
+                        </span>
+                        <span class="sb-name">{{ t('title', 'Bowling') }}</span>
+                    </div>
+                    <div class="sb-score">
+                        <span class="sb-score-label">{{ t('hud.score', 'Score') }}</span>
+                        <span class="sb-score-value">{{ animatedTotal }}</span>
+                    </div>
+                </header>
+
+                <div class="sb-frames">
+                    <div
+                        v-for="(f, i) in displayFrames"
+                        :key="i"
+                        class="frame"
+                        :class="{ active: (i + 1) === current, tenth: i === 9 }"
+                    >
+                        <div class="frame-num">{{ i + 1 }}</div>
+                        <div class="frame-rolls">
+                            <span
+                                v-for="j in (i === 9 ? 3 : 2)"
+                                :key="j"
+                                class="roll"
+                                :class="markClass(f.marks[j - 1])"
+                            >{{ f.marks[j - 1] || '' }}</span>
+                        </div>
+                        <div class="frame-score">{{ scoreText(f) }}</div>
+                    </div>
+                </div>
+            </section>
+        </transition>
+
+        <!-- HUD -->
+        <section class="hud" v-if="hudVisible">
+            <!-- Power -->
+            <transition name="fade">
+                <div class="power-bar" v-if="hud.phase === 'power'">
+                    <div class="power-bar-fill" :style="{ height: hud.power + '%' }"></div>
+                </div>
+            </transition>
+
+            <!-- Accuracy -->
+            <transition name="fade">
+                <div class="acc-bar" v-if="hud.phase === 'accuracy'">
+                    <div class="acc-bar-sweet"></div>
+                    <div class="acc-bar-center"></div>
+                    <div class="acc-bar-needle" :style="{ left: accPct + '%' }"></div>
+                </div>
+            </transition>
+
+            <!-- Keys -->
+            <div class="hud-keys">
+                <span
+                    v-for="(h, i) in hints"
+                    :key="i"
+                    class="key-hint"
+                    :class="{ dim: h.aimOnly && hud.phase !== 'aim' }"
+                >
+                    <span class="keys">
+                        <b v-for="k in h.keys" :key="k">{{ k }}</b>
+                    </span>
+                    <em>{{ h.label }}</em>
+                </span>
+            </div>
+        </section>
+
+        <!-- INTERACT PROMPT -->
+        <transition name="fade">
+            <section class="prompt" :class="{ locked: prompt.locked }" v-if="prompt.visible">
+                <span class="prompt-key" v-if="!prompt.locked"><b>{{ prompt.key }}</b></span>
+                <span class="prompt-label">{{ prompt.label }}</span>
+            </section>
+        </transition>
+
+        <!-- LANE BUILDER -->
+        <transition name="rise">
+            <section class="builder" v-if="builder.visible">
+                <div class="builder-title">
+                    <span class="builder-brand">Bowling Builder</span>
+                    <span class="builder-sep">·</span>
+                    <span class="builder-step">{{ builder.title }}</span>
+                </div>
+                <div class="builder-keys">
+                    <span v-for="(h, i) in builder.hints" :key="i" class="key-hint">
+                        <span class="keys"><b v-for="k in h.keys" :key="k">{{ k }}</b></span>
+                        <em>{{ h.label }}</em>
+                    </span>
+                </div>
+            </section>
+        </transition>
+
+        <!-- BANNER -->
+        <transition name="pop">
+            <div class="banner" v-if="banner.show" :class="banner.kind" :key="banner.id">
+                <div class="banner-glow"></div>
+                <div class="banner-title">{{ banner.title }}</div>
+                <div class="banner-sub" v-if="banner.sub">{{ banner.sub }}</div>
+            </div>
+        </transition>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
